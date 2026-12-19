@@ -1,0 +1,18 @@
+[Unit]
+Description=ESP32-CAM Tailscale Secure Bridge
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/espcam-bridge
+EnvironmentFile=/home/pi/espcam-bridge/.env
+ExecStart=/home/pi/espcam-bridge/.venv/bin/python /home/pi/espcam-bridge/app.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32-CAM Canlı İzleme</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>ESP32-CAM Canlı İzleme</span>
+      <span id="state-pill" class="pill">Bağlanıyor...</span>
+    </div>
+    <form class="inline-form" method="post" action="/logout">
+      <button class="btn" type="submit" title="Oturumu kapat ({{USERNAME}})">Çıkış ({{USERNAME}})</button>
+    </form>
+  </header>
+
+  <main class="container">
+    <section class="video-card">
+      <img id="cam-stream" alt="ESP32-CAM Canlı Görüntü">
+      <div id="video-overlay" class="video-overlay">
+        <div id="overlay-text">Kamera uyandırılıyor...</div>
+        <button id="btn-reconnect" class="btn btn-primary" type="button">Yayını Başlat / Yenile</button>
+      </div>
+    </section>
+
+    <section class="controls-card">
+      <div class="controls-row">
+        <button id="btn-wake" class="btn btn-primary" type="button">Kamerayı Uyandır</button>
+        <button id="btn-sleep" class="btn btn-warn" type="button">Şimdi Uyut</button>
+        <button id="btn-flash" class="btn" type="button">Flaş LED: Kapalı</button>
+        <div class="select-group">
+          <label for="sel-framesize">Çözünürlük:</label>
+          <select id="sel-framesize">
+            <option value="qvga">QVGA 320x240 (Max FPS)</option>
+            <option value="cif">CIF 400x296 (Çok Hızlı)</option>
+            <option value="hvga">HVGA 480x320 (Hızlı)</option>
+            <option value="vga" selected>VGA 640x480 (Dengeli)</option>
+            <option value="svga">SVGA 800x600 (Net)</option>
+          </select>
+        </div>
+        <div class="select-group">
+          <label for="sel-quality">Hız / Kalite:</label>
+          <select id="sel-quality">
+            <option value="26">En Hızlı (Q=26)</option>
+            <option value="20" selected>Hızlı / Önerilen (Q=20)</option>
+            <option value="15">Dengeli (Q=15)</option>
+            <option value="10">En Net (Q=10)</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="sensor-details">
+        <summary>Görüntü &amp; Sensör Ayarları (Parlaklık, Kontrast, Pozlama, Çevirme)</summary>
+        <div class="sensor-grid">
+          <div class="select-group">
+            <label for="sel-contrast">Kontrast:</label>
+            <select id="sel-contrast">
+              <option value="-1">-1</option>
+              <option value="0">0</option>
+              <option value="1" selected>+1 (Keskin)</option>
+              <option value="2">+2</option>
+            </select>
+          </div>
+          <div class="select-group">
+            <label for="sel-brightness">Parlaklık:</label>
+            <select id="sel-brightness">
+              <option value="-2">-2</option>
+              <option value="-1">-1</option>
+              <option value="0" selected>0</option>
+              <option value="1">+1</option>
+              <option value="2">+2</option>
+            </select>
+          </div>
+          <div class="select-group">
+            <label for="sel-saturation">Doygunluk:</label>
+            <select id="sel-saturation">
+              <option value="-1">-1</option>
+              <option value="0" selected>0</option>
+              <option value="1">+1</option>
+              <option value="2">+2</option>
+            </select>
+          </div>
+          <div class="select-group">
+            <label for="sel-ae">Pozlama:</label>
+            <select id="sel-ae">
+              <option value="-2">-2</option>
+              <option value="-1">-1</option>
+              <option value="0" selected>0</option>
+              <option value="1">+1</option>
+              <option value="2">+2</option>
+            </select>
+          </div>
+          <div class="select-group">
+            <label for="sel-gain">ISO Tavanı:</label>
+            <select id="sel-gain">
+              <option value="2">8x (Az Kumlanma)</option>
+              <option value="3" selected>16x (Yüksek FPS)</option>
+              <option value="4">32x (Karanlık)</option>
+            </select>
+          </div>
+          <button id="btn-hmirror" class="btn" type="button">Yatay Ayna: Kapalı</button>
+          <button id="btn-vflip" class="btn" type="button">Dikey Çevir: Kapalı</button>
+        </div>
+      </details>
+
+      <p class="hint">
+        Sayfadan çıktıktan 5 dakika sonra izleyici kalmazsa ESP32-CAM kamera sensörünü kapatıp düşük güç uyku moduna geçer. Sayfayı tekrar açtığınızda 1-2 saniye içinde otomatik uyanır.
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Canlı FPS</div>
+          <div id="val-fps" class="meta-value">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Aktif İzleyici</div>
+          <div id="val-viewers" class="meta-value">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Wi-Fi Sinyal</div>
+          <div id="val-rssi" class="meta-value">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">ESP32 LAN IP</div>
+          <div id="val-ip" class="meta-value">-</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Isınma / Uyku Durumu</div>
+          <div id="val-sleep-info" class="meta-value">-</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

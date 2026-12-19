@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32-CAM Güvenli Giriş</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <h1>ESP32-CAM İzleme</h1>
+      <p class="subtitle">Raspberry Pi 4 şifreli köprü üzerinden güvenli erişim</p>
+      {{ERROR_BLOCK}}
+      <form method="post" action="/login" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <div class="field">
+          <label for="username">Kullanıcı Adı</label>
+          <input id="username" name="username" type="text" required autocomplete="username" autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Giriş Yap</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

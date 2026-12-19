@@ -1,0 +1,16 @@
+# Secrets and local configuration
+esp32cam_firmware/esp32cam_bridge/secrets.h
+**/secrets.h
+rpi4_bridge/.env
+rpi4_bridge/.env.local
+rpi4_bridge/.env.seed
+*.crt
+*.key
+*.pem
+
+# Python virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
